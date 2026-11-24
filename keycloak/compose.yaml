@@ -24,8 +24,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
   keycloak:
     build: .
+    image: infra/keycloak:local
     command: ["start", "--optimized"]
     restart: unless-stopped
     environment:
@@ -37,8 +39,8 @@ services:
       KC_HTTP_ENABLED: "true"
       KC_PROXY_HEADERS: xforwarded
       KC_PROXY_TRUSTED_ADDRESSES: 10.123.0.0/24
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?set KEYCLOAK_ADMIN_USERNAME in .env}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME:?set KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME in .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD:?set KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD in .env}
     labels:
       - traefik.enable=true
       - traefik.http.routers.keycloak.entrypoints=web
@@ -58,6 +60,25 @@ services:
       keycloak-db-init:
         condition: service_completed_successfully
         required: false
+
+  keycloak-bootstrap:
+    build: .
+    image: infra/keycloak-bootstrap:local
+    profiles: [setup]
+    restart: "no"
+    entrypoint: ["bash", "/bootstrap.sh"]
+    environment:
+      BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME:?set KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME in .env}
+      BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD:?set KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD in .env}
+      ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?set KEYCLOAK_ADMIN_USERNAME in .env}
+      ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      TOFU_CLIENT_SECRET: ${KEYCLOAK_TOFU_CLIENT_SECRET:?set KEYCLOAK_TOFU_CLIENT_SECRET in .env}
+    volumes:
+      - ./bootstrap.sh:/bootstrap.sh:ro
+    networks: [data]
+    depends_on:
+      keycloak:
+        condition: service_healthy
 
 networks:
   edge:

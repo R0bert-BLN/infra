@@ -10,6 +10,8 @@ module "squadplay_dev" {
 
   auth = {
     display_name = "SquadPlay"
+    locales      = { default = "ro", supported = ["ro", "en"] }
+    api          = {}
 
     mobile = {
       redirect_uris             = ["com.squadplay.app:/callback"]
@@ -29,4 +31,13 @@ output "squadplay_issuer_url" {
 
 output "squadplay_mobile_client_id" {
   value = module.squadplay_dev.mobile_client_id
+}
+
+output "squadplay_api_client_id" {
+  value = module.squadplay_dev.api_client_id
+}
+
+output "squadplay_api_client_secret" {
+  value     = module.squadplay_dev.api_client_secret
+  sensitive = true
 }

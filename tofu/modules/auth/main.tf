@@ -1,6 +1,7 @@
 resource "keycloak_realm" "this" {
   realm        = var.realm
   display_name = var.display_name
+  login_theme  = var.login_theme
 
   registration_allowed     = var.registration_allowed
   reset_password_allowed   = var.smtp != null
@@ -11,6 +12,11 @@ resource "keycloak_realm" "this" {
 
   ssl_required    = "external"
   password_policy = "length(12)"
+
+  internationalization {
+    supported_locales = var.locales.supported
+    default_locale    = var.locales.default
+  }
 
   dynamic "smtp_server" {
     for_each = var.smtp == null ? [] : [var.smtp]
@@ -54,4 +60,44 @@ resource "keycloak_openid_client" "mobile" {
 
   valid_redirect_uris             = var.mobile.redirect_uris
   valid_post_logout_redirect_uris = var.mobile.post_logout_redirect_uris
+}
+
+resource "keycloak_openid_client" "api" {
+  count = var.api == null ? 0 : 1
+
+  realm_id    = keycloak_realm.this.id
+  client_id   = "api"
+  name        = "API"
+  access_type = "CONFIDENTIAL"
+
+  standard_flow_enabled        = false
+  direct_access_grants_enabled = false
+  service_accounts_enabled     = true
+}
+
+data "keycloak_openid_client" "realm_management" {
+  count = var.api == null ? 0 : 1
+
+  realm_id  = keycloak_realm.this.id
+  client_id = "realm-management"
+}
+
+resource "keycloak_openid_client_service_account_role" "api" {
+  for_each = var.api == null ? toset([]) : toset(var.api.admin_roles)
+
+  realm_id                = keycloak_realm.this.id
+  service_account_user_id = keycloak_openid_client.api[0].service_account_user_id
+  client_id               = data.keycloak_openid_client.realm_management[0].id
+  role                    = each.value
+}
+
+resource "keycloak_openid_audience_protocol_mapper" "api" {
+  for_each = local.api_consumers
+
+  realm_id                 = keycloak_realm.this.id
+  client_id                = local.client_ids[each.key]
+  name                     = "api-audience"
+  included_client_audience = keycloak_openid_client.api[0].client_id
+  add_to_id_token          = false
+  add_to_access_token      = true
 }

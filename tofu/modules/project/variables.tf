@@ -40,6 +40,13 @@ variable "auth" {
     email_from      = optional(string)
     email_from_name = optional(string)
 
+    login_theme = optional(string)
+
+    locales = optional(object({
+      default   = string
+      supported = list(string)
+    }), { default = "en", supported = ["en"] })
+
     web = optional(object({
       redirect_uris             = list(string)
       post_logout_redirect_uris = optional(list(string), [])
@@ -49,6 +56,10 @@ variable "auth" {
     mobile = optional(object({
       redirect_uris             = list(string)
       post_logout_redirect_uris = optional(list(string), [])
+    }))
+
+    api = optional(object({
+      admin_roles = optional(list(string), ["view-users", "manage-users"])
     }))
   })
   default = null

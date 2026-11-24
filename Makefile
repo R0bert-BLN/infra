@@ -3,7 +3,7 @@ COMPOSE := docker compose --env-file $(ENV_FILE)
 TOFU := HOST_UID=$$(id -u) HOST_GID=$$(id -g) $(COMPOSE) run --rm tofu
 EDGE_SUBNET := 10.123.0.0/24
 
-.PHONY: help networks up down restart ps logs config setup tofu check
+.PHONY: help networks up down restart ps logs config setup tofu check bootstrap
 
 help: ## Show available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -15,8 +15,12 @@ networks: ## Create the shared networks
 setup: networks ## Run the setup jobs
 	$(COMPOSE) run --rm -T keycloak-db-init
 
+bootstrap: networks setup ## Run the bootstrap jobs
+	$(COMPOSE) run --rm -T keycloak-bootstrap
+
 up: networks setup ## Start all services
 	$(COMPOSE) up -d --build --wait
+	$(MAKE) bootstrap
 
 down: ## Stop all services
 	$(COMPOSE) --profile "*" down

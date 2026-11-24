@@ -21,6 +21,9 @@ module "auth" {
   registration_allowed = var.auth.registration_allowed
   web                  = var.auth.web
   mobile               = var.auth.mobile
+  api         = var.auth.api
+  locales     = var.auth.locales
+  login_theme = var.auth.login_theme
 
   smtp = var.smtp == null ? null : {
     host              = var.smtp.host

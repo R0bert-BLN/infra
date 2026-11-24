@@ -20,3 +20,12 @@ output "web_client_secret" {
 output "mobile_client_id" {
   value = one(module.auth[*].mobile_client_id)
 }
+
+output "api_client_id" {
+  value = one(module.auth[*].api_client_id)
+}
+
+output "api_client_secret" {
+  value     = one(module.auth[*].api_client_secret)
+  sensitive = true
+}

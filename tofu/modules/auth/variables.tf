@@ -39,3 +39,28 @@ variable "mobile" {
     post_logout_redirect_uris = list(string)
   })
 }
+
+variable "api" {
+  description = "Confidential client for the backend: token audience and Admin API service account. null = no backend client"
+  type = object({
+    admin_roles = list(string)
+  })
+}
+
+variable "locales" {
+  description = "Languages of the hosted pages and emails"
+  type = object({
+    default   = string
+    supported = list(string)
+  })
+
+  validation {
+    condition     = contains(var.locales.supported, var.locales.default)
+    error_message = "locales.default must be one of locales.supported."
+  }
+}
+
+variable "login_theme" {
+  description = "Login theme name. null = Keycloak default"
+  type        = string
+}
