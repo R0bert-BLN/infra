@@ -54,16 +54,15 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
+    # One-shot jobs are ordered by the Makefile (setup before up, bootstrap after), never
+    # through depends_on: Compose would start them as regular containers that stay behind.
     depends_on:
       postgres:
         condition: service_healthy
-      keycloak-db-init:
-        condition: service_completed_successfully
-        required: false
 
   keycloak-bootstrap:
     build: .
-    image: infra/keycloak-bootstrap:local
+    image: infra/keycloak:local
     profiles: [setup]
     restart: "no"
     entrypoint: ["bash", "/bootstrap.sh"]
@@ -76,9 +75,6 @@ services:
     volumes:
       - ./bootstrap.sh:/bootstrap.sh:ro
     networks: [data]
-    depends_on:
-      keycloak:
-        condition: service_healthy
 
 networks:
   edge:

@@ -6,3 +6,4 @@ include:
   - tofu/compose.yaml
   - mailpit/compose.yaml
   - keycloak/compose.yaml
+  - dns/compose.yaml

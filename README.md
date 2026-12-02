@@ -21,7 +21,7 @@ to `127.0.0.1` only.
 |---|---|
 | *(none)* | `traefik`, `postgres`, `keycloak` |
 | `dev` | `mailpit`, `whoami` |
-| `setup` | `keycloak-db-init` |
+| `setup` | `keycloak-db-init`, `keycloak-bootstrap` (one-shot jobs, run by `make`) |
 | `tools` | `tofu` |
 
 ## Requirements
@@ -45,9 +45,10 @@ cp .env.example .env
 |---|---|
 | `POSTGRES_SUPERUSER` | e.g. `postgres` |
 | `POSTGRES_SUPERUSER_PASSWORD`, `KEYCLOAK_DB_PASSWORD` | `openssl rand -base64 24` |
-| `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD` | temporary admin, first start only |
+| `KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME`, `KEYCLOAK_BOOTSTRAP_ADMIN_PASSWORD` | temporary admin, first start only |
+| `KEYCLOAK_ADMIN_USERNAME`, `KEYCLOAK_ADMIN_PASSWORD` | permanent admin (must differ from the temporary one) |
 | `TOFU_STATE_PASSPHRASE` | `openssl rand -base64 32` |
-| `KEYCLOAK_TOFU_CLIENT_SECRET` | empty until [Keycloak setup](#keycloak-setup) |
+| `KEYCLOAK_TOFU_CLIENT_SECRET` | `openssl rand -hex 32` |
 
 Leave host ports and image versions empty to use the defaults. In dev, `TRAEFIK_PORT` must
 stay `80`.
@@ -67,15 +68,17 @@ make up
 
 ### Keycloak setup
 
-Once per Keycloak instance, in the `master` realm:
+Automatic: `make up` runs `make bootstrap` (`keycloak/bootstrap.sh`) once Keycloak is
+healthy. In the `master` realm it:
 
-1. Log in with the temporary admin.
-2. **Users → Add user**: set a password and assign the `admin` realm role. Log in as this
-   user and delete the temporary admin.
-3. **Clients → Create client**, Client ID `tofu`: Client authentication **On**, Standard
-   flow **Off**, Direct access grants **Off**, Service accounts roles **On**.
-4. **Service accounts roles**: assign the `admin` realm role.
-5. **Credentials**: copy the secret to `.env` as `KEYCLOAK_TOFU_CLIENT_SECRET`.
+1. creates the permanent admin from `KEYCLOAK_ADMIN_*` with the `admin` realm role;
+2. creates the `tofu` client (service account with the `admin` realm role) using the secret
+   from `KEYCLOAK_TOFU_CLIENT_SECRET`;
+3. deletes the temporary admin.
+
+It is idempotent: once the `tofu` client can log in, it does nothing. The temporary admin is
+gone after the first run, so to rotate the `tofu` secret later, regenerate it in the admin
+console (**Clients → tofu → Credentials**) and copy it to `.env`.
 
 ### Provisioning
 
@@ -162,7 +165,8 @@ sudo tailscale serve --service=svc:traefik --https=443 http://127.0.0.1:8080
 
 | Command | Description |
 |---|---|
-| `make up` | Create networks, run setup jobs, build and start services |
+| `make up` | Create networks, run setup jobs, build and start services, then bootstrap |
+| `make bootstrap` | Bootstrap the Keycloak `master` realm (needs the services up; idempotent) |
 | `make down` | Stop all services, all profiles |
 | `make ps` / `make logs s=<service>` | Status / logs |
 | `make tofu args="..."` | Run OpenTofu in `tofu/envs/${TOFU_ENV}` |

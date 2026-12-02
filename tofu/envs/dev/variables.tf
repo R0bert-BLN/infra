@@ -25,3 +25,13 @@ variable "keycloak_client_secret" {
     error_message = "Set KEYCLOAK_TOFU_CLIENT_SECRET in .env."
   }
 }
+
+variable "domain" {
+  description = "Base domain of the services"
+  type        = string
+}
+
+variable "public_scheme" {
+  description = "HTTP in dev, HTTPS on servers"
+  type        = string
+}

@@ -1,5 +1,5 @@
 locals {
-  keycloak_url = "http://auth.localhost"
+  keycloak_url = "${var.public_scheme}://auth.${var.domain}"
 
   smtp = {
     host        = "mailpit"

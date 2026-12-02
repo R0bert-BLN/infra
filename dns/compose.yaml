@@ -1,0 +1,14 @@
+services:
+  dns:
+    image: coredns/coredns:${COREDNS_VERSION:-1.15.0}
+    profiles: [dev]
+    restart: unless-stopped
+    command: ["-conf", "/etc/coredns/Corefile"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ANSWER_IP: ${BIND_ADDRESS:-127.0.0.1}
+    volumes:
+      - ./Corefile:/etc/coredns/Corefile:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:53:53/udp"
+      - "${BIND_ADDRESS:-127.0.0.1}:53:53/tcp"

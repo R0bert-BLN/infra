@@ -12,10 +12,10 @@ networks: ## Create the shared networks
 	@docker network inspect edge >/dev/null 2>&1 || docker network create --subnet $(EDGE_SUBNET) edge
 	@docker network inspect data >/dev/null 2>&1 || docker network create data
 
-setup: networks ## Run the setup jobs
+setup: networks ## Run the jobs that must finish before the services start
 	$(COMPOSE) run --rm -T keycloak-db-init
 
-bootstrap: networks setup ## Run the bootstrap jobs
+bootstrap: networks ## Run the jobs that need the services up (after make up)
 	$(COMPOSE) run --rm -T keycloak-bootstrap
 
 up: networks setup ## Start all services

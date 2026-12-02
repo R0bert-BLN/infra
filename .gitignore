@@ -1,6 +1,7 @@
 .env
 *.local
 /docs/architecture.md
+/docs/networking-dev.md
 .terraform/
 .plugin-cache/
 *.tfstate

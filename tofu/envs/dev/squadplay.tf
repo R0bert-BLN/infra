@@ -9,7 +9,7 @@ module "squadplay_dev" {
   database = {}
 
   auth = {
-    display_name = "SquadPlay"
+    display_name = "Squadplay"
     locales      = { default = "ro", supported = ["ro", "en"] }
     api          = {}
 
