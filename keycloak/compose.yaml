@@ -1,6 +1,6 @@
 services:
   keycloak-db-init:
-    image: postgis/postgis:${POSTGRES_VERSION:-18-3.6}
+    image: postgis/postgis:18-3.6
     profiles: [setup]
     restart: "no"
     environment:

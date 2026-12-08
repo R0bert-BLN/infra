@@ -1,6 +1,6 @@
 services:
   dns:
-    image: coredns/coredns:${COREDNS_VERSION:-1.15.0}
+    image: coredns/coredns:1.15.0
     profiles: [dev]
     restart: unless-stopped
     command: ["-conf", "/etc/coredns/Corefile"]

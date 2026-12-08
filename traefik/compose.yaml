@@ -1,6 +1,6 @@
 services:
   traefik:
-    image: traefik:${TRAEFIK_VERSION:-v3.7.14}
+    image: traefik:v3.7.14
     restart: unless-stopped
     labels:
       - traefik.enable=true
@@ -24,7 +24,7 @@ services:
       retries: 5
 
   whoami:
-    image: traefik/whoami:${TRAEFIK_WHOAMI_VERSION:-v1.10.3}
+    image: traefik/whoami:v1.10.3
     profiles: [dev]
     networks: [edge]
     labels:

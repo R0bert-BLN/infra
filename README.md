@@ -56,7 +56,7 @@ cp .env.example .env
 | `TOFU_STATE_PASSPHRASE` | `openssl rand -base64 32` |
 | `KEYCLOAK_TOFU_CLIENT_SECRET` | `openssl rand -hex 32` |
 
-Leave host ports and image versions empty to use the defaults. In dev, `TRAEFIK_PORT` must
+Leave host ports empty to use the defaults. In dev, `TRAEFIK_PORT` must
 stay `80`.
 
 ### Dev DNS
