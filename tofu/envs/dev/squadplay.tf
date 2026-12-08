@@ -41,3 +41,18 @@ output "squadplay_api_client_secret" {
   value     = module.squadplay_dev.api_client_secret
   sensitive = true
 }
+
+module "squadplay_test" {
+  source = "../../modules/project"
+
+  name         = "squadplay"
+  env          = "test"
+  keycloak_url = local.keycloak_url
+
+  database = {}
+}
+
+output "squadplay_test_database_url" {
+  value     = module.squadplay_test.database_url
+  sensitive = true
+}
