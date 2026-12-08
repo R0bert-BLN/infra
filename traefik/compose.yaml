@@ -1,4 +1,13 @@
 services:
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:3.4
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [socket]
+
   traefik:
     image: traefik:v3.7.14
     restart: unless-stopped
@@ -17,6 +26,10 @@ services:
     networks:
       edge:
         aliases: ["auth.${DOMAIN:?set DOMAIN in .env}"]
+      socket:
+    depends_on:
+      socket-proxy:
+        condition: service_started
     healthcheck:
       test: ["CMD", "traefik", "healthcheck"]
       interval: 5s
@@ -37,3 +50,6 @@ networks:
   edge:
     name: edge
     external: true
+  socket:
+    name: socket
+    internal: true

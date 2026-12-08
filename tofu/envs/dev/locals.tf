@@ -4,6 +4,6 @@ locals {
   smtp = {
     host        = "mailpit"
     port        = 1025
-    from_domain = "localhost"
+    from_domain = var.domain
   }
 }
