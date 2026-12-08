@@ -28,6 +28,23 @@ resource "keycloak_realm" "this" {
       from_display_name = smtp_server.value.from_display_name
     }
   }
+
+  security_defenses {
+    brute_force_detection {
+      permanent_lockout = false
+      max_login_failures = 5
+      wait_increment_seconds = 60
+      max_failure_wait_seconds = 900
+      failure_reset_time_seconds = 43200
+      quick_login_check_milli_seconds = 1000
+      minimum_quick_login_wait_seconds = 60
+    }
+  }
+}
+
+resource "keycloak_default_roles" "this" {
+  realm_id = keycloak_realm.this.id
+  default_roles = ["offline_access", "uma_authorization"]
 }
 
 resource "keycloak_openid_client" "web" {
