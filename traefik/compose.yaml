@@ -1,6 +1,25 @@
 services:
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:3.4
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [socket]
+
   traefik:
     image: traefik:v3.7.14
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
     restart: unless-stopped
     labels:
       - traefik.enable=true
@@ -8,7 +27,6 @@ services:
       - traefik.http.routers.traefik-dashboard.rule=PathPrefix(`/`)
       - traefik.http.routers.traefik-dashboard.service=api@internal
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./traefik.yaml:/etc/traefik/traefik.yaml:ro
       - ./dynamic:/etc/traefik/dynamic:ro
     ports:
@@ -17,6 +35,10 @@ services:
     networks:
       edge:
         aliases: ["auth.${DOMAIN:?set DOMAIN in .env}"]
+      socket:
+    depends_on:
+      socket-proxy:
+        condition: service_started
     healthcheck:
       test: ["CMD", "traefik", "healthcheck"]
       interval: 5s
@@ -25,6 +47,11 @@ services:
 
   whoami:
     image: traefik/whoami:v1.10.3
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
     profiles: [dev]
     networks: [edge]
     labels:
@@ -37,3 +64,6 @@ networks:
   edge:
     name: edge
     external: true
+  socket:
+    name: socket
+    internal: true

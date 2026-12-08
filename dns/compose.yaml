@@ -1,6 +1,11 @@
 services:
   dns:
     image: coredns/coredns:1.15.0
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
     profiles: [dev]
     restart: unless-stopped
     command: ["-conf", "/etc/coredns/Corefile"]

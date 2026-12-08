@@ -9,18 +9,22 @@ and provisioning, defined with Docker Compose and OpenTofu. The same stack runs 
 | Component | Purpose |
 |---|---|
 | Traefik | Reverse proxy, routes `<name>.${DOMAIN}` via Docker labels |
+| Docker socket proxy | Gives Traefik read-only access to the container list; Traefik never mounts the Docker socket |
 | Postgres + PostGIS | Shared database server, one role and database per project and environment |
 | Keycloak | OIDC provider at `auth.${DOMAIN}`, one realm per project and environment |
 | Mailpit | Dev-only SMTP sink at `mail.${DOMAIN}` |
 | CoreDNS | Dev-only DNS server: answers every `*.${DOMAIN}` with `BIND_ADDRESS` |
 | OpenTofu | Provisions databases, realms and OIDC clients |
 
-Networks: `edge` (everything behind Traefik) and `data` (Postgres clients). Traefik and
+Networks: `edge` (everything behind Traefik), `data` (Postgres clients) and the internal
+`socket` (Traefik and the socket proxy only). Traefik and
 CoreDNS listen on `BIND_ADDRESS`; every other host port binds to `127.0.0.1` only.
+
+Every long-running service logs with Docker's `local` driver, rotated at 5 files of 10 MB.
 
 | Profile | Services |
 |---|---|
-| *(none)* | `traefik`, `postgres`, `keycloak` |
+| *(none)* | `traefik`, `socket-proxy`, `postgres`, `keycloak` |
 | `dev` | `mailpit`, `whoami`, `dns` |
 | `setup` | `keycloak-db-init`, `keycloak-bootstrap` (one-shot jobs, run by `make`) |
 | `tools` | `tofu` |
@@ -45,7 +49,7 @@ cp .env.example .env
 | `PUBLIC_SCHEME` | `http` | `https` |
 | `BIND_ADDRESS` | the laptop's Tailscale IP (`tailscale ip -4`) | `127.0.0.1` |
 | `COMPOSE_PROFILES` | `dev` | *(empty)* |
-| `TOFU_ENV` | `dev` | `server` |
+| `TOFU_ENV` | `dev` | `prod` |
 
 | Key | Value |
 |---|---|
@@ -140,6 +144,7 @@ module "myapp_dev" {
   name         = "myapp"
   env          = "dev"
   keycloak_url = local.keycloak_url
+  postgres     = local.postgres
   smtp         = local.smtp
 
   database = {}
@@ -175,12 +180,12 @@ Module outputs: `database_url`, `issuer_url`, `web_client_id`, `web_client_secre
 
 Databases, roles and realms are named `<name>_<env>` (`squadplay_dev`).
 
-Inside containers: Postgres is `postgres:5432`, Keycloak (dev) is `http://auth.dev.internal`
+Inside containers: Postgres is `postgres:5432` (`local.postgres`), Keycloak (dev) is `http://auth.dev.internal`
 through the Traefik alias, SMTP (dev) is `mailpit:1025`.
 
 ## Server
 
-Create `tofu/envs/server` from `envs/dev` with the server URLs, then publish Traefik through
+Create `tofu/envs/prod` from `envs/dev` with the server URLs, then publish Traefik through
 Tailscale Services:
 
 ```sh

@@ -9,6 +9,8 @@ module "database" {
   count  = var.database == null ? 0 : 1
 
   name             = local.db_name
+  host             = var.postgres.host
+  port             = var.postgres.port
   connection_limit = var.database.connection_limit
 }
 

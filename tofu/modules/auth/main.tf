@@ -31,19 +31,19 @@ resource "keycloak_realm" "this" {
 
   security_defenses {
     brute_force_detection {
-      permanent_lockout = false
-      max_login_failures = 5
-      wait_increment_seconds = 60
-      max_failure_wait_seconds = 900
-      failure_reset_time_seconds = 43200
-      quick_login_check_milli_seconds = 1000
+      permanent_lockout                = false
+      max_login_failures               = 5
+      wait_increment_seconds           = 60
+      max_failure_wait_seconds         = 900
+      failure_reset_time_seconds       = 43200
+      quick_login_check_milli_seconds  = 1000
       minimum_quick_login_wait_seconds = 60
     }
   }
 }
 
 resource "keycloak_default_roles" "this" {
-  realm_id = keycloak_realm.this.id
+  realm_id      = keycloak_realm.this.id
   default_roles = ["offline_access", "uma_authorization"]
 }
 

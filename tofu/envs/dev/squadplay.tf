@@ -4,6 +4,7 @@ module "squadplay_dev" {
   name         = "squadplay"
   env          = "dev"
   keycloak_url = local.keycloak_url
+  postgres     = local.postgres
   smtp         = local.smtp
 
   database = {}
@@ -48,6 +49,7 @@ module "squadplay_test" {
   name         = "squadplay"
   env          = "test"
   keycloak_url = local.keycloak_url
+  postgres     = local.postgres
 
   database = {}
 }

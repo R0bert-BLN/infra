@@ -1,6 +1,6 @@
 provider "postgresql" {
-  host            = "postgres"
-  port            = 5432
+  host            = local.postgres.host
+  port            = local.postgres.port
   username        = var.pg_superuser
   password        = var.pg_superuser_password
   sslmode         = "disable"

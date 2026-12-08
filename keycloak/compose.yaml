@@ -28,6 +28,11 @@ services:
   keycloak:
     build: .
     image: infra/keycloak:local
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
     command: ["start", "--optimized"]
     restart: unless-stopped
     environment:

@@ -13,6 +13,14 @@ variable "keycloak_url" {
   type        = string
 }
 
+variable "postgres" {
+  description = "Postgres server shared by every project in this environment, as seen from containers"
+  type = object({
+    host = string
+    port = optional(number, 5432)
+  })
+}
+
 variable "smtp" {
   description = "Mail server shared by every realm in this environment. null = no emails"
   type = object({
