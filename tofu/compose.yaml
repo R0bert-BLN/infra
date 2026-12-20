@@ -27,6 +27,8 @@ services:
 
 networks:
   data:
+    name: data
     external: true
   edge:
+    name: edge
     external: true

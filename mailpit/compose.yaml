@@ -10,7 +10,7 @@ services:
     environment:
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: 1000
-    profiles: ["dev"]
+    profiles: ["dev", "mail"]
     volumes:
       - mailpit-data:/data
     networks: [edge, data]
