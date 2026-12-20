@@ -11,14 +11,22 @@ readonly REALM=master
 readonly TOFU_CLIENT_ID=tofu
 readonly CONFIG=/tmp/kcadm.config
 
-log() { printf 'keycloak-bootstrap: %s\n' "$*"; }
-fail() { log "$*" >&2; exit 1; }
+log() { 
+  printf 'keycloak-bootstrap: %s\n' "$*"; 
+}
 
-kc() { "$KCADM" "$@" --config "$CONFIG"; }
+fail() { 
+  log "$*" >&2; exit 1; 
+}
+
+kc() { 
+  "$KCADM" "$@" --config "$CONFIG"; 
+}
 
 login_as_tofu() {
   kc config credentials --server "$SERVER" --realm "$REALM" \
-    --client "$TOFU_CLIENT_ID" --secret "$TOFU_CLIENT_SECRET" >/dev/null 2>&1
+    --client "$TOFU_CLIENT_ID" --secret "$TOFU_CLIENT_SECRET" >/dev/null 2>&1 \
+    && kc get "realms/$REALM" --fields realm >/dev/null 2>&1
 }
 
 login_as_bootstrap_admin() {
@@ -39,12 +47,21 @@ ensure_admin() {
     kc create users -r "$REALM" -s "username=$ADMIN_USERNAME" -s enabled=true >/dev/null 2>&1
     log "created admin user $ADMIN_USERNAME"
   fi
+
   kc set-password -r "$REALM" --username "$ADMIN_USERNAME" --new-password "$ADMIN_PASSWORD"
   kc add-roles -r "$REALM" --uusername "$ADMIN_USERNAME" --rolename admin
 }
 
+scope_id_of() {
+  local id name
+
+  while IFS=, read -r id name; do
+    if [[ "$name" == "$1" ]]; then echo "$id"; fi
+  done < <(kc get client-scopes -r "$REALM" --fields id,name --format csv --noquotes)
+}
+
 ensure_tofu_client() {
-  local id
+  local id scope_id
   id="$(client_id_of "$TOFU_CLIENT_ID")"
 
   if [[ -z "$id" ]]; then
@@ -57,6 +74,11 @@ ensure_tofu_client() {
     kc update "clients/$id" -r "$REALM" -s "secret=$TOFU_CLIENT_SECRET"
     log "rotated secret of client $TOFU_CLIENT_ID"
   fi
+
+  id="$(client_id_of "$TOFU_CLIENT_ID")"
+  scope_id="$(scope_id_of kc-admin-api)"
+  [[ -n "$scope_id" ]] || fail "client scope kc-admin-api not found"
+  kc update "clients/$id/default-client-scopes/$scope_id" -r "$REALM" -b '{}'
 
   kc add-roles -r "$REALM" --uusername "service-account-$TOFU_CLIENT_ID" --rolename admin
 }
