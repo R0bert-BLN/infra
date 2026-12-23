@@ -4,6 +4,7 @@ set -euo pipefail
 
 : "${BOOTSTRAP_ADMIN_USERNAME:?}" "${BOOTSTRAP_ADMIN_PASSWORD:?}"
 : "${ADMIN_USERNAME:?}" "${ADMIN_PASSWORD:?}" "${TOFU_CLIENT_SECRET:?}"
+: "${PUBLIC_SCHEME:?}"
 
 readonly KCADM=/opt/keycloak/bin/kcadm.sh
 readonly SERVER=http://keycloak:8080
@@ -92,11 +93,21 @@ delete_bootstrap_admin() {
   fi
 }
 
+# HTTPS is required only where the stack is served over HTTPS. In dev the traffic is plain
+# HTTP over Tailscale, and Keycloak does not treat Tailscale addresses (100.64.0.0/10) as private.
+ensure_master_ssl() {
+  local ssl=external
+  [[ "$PUBLIC_SCHEME" == https ]] || ssl=none
+  kc update "realms/$REALM" -s "sslRequired=$ssl"
+  log "master realm: sslRequired=$ssl"
+}
+
 main() {
   [[ "$ADMIN_USERNAME" != "$BOOTSTRAP_ADMIN_USERNAME" ]] \
     || fail "KEYCLOAK_ADMIN_USERNAME must differ from KEYCLOAK_BOOTSTRAP_ADMIN_USERNAME"
 
   if login_as_tofu; then
+    ensure_master_ssl
     log "already bootstrapped: client $TOFU_CLIENT_ID can log in"
     return
   fi
@@ -109,6 +120,7 @@ main() {
 
   login_as_tofu || fail "client $TOFU_CLIENT_ID still cannot log in"
   delete_bootstrap_admin
+  ensure_master_ssl
   log "done"
 }
 

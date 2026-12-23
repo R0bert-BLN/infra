@@ -26,6 +26,7 @@ module "auth" {
   api                  = var.auth.api
   locales              = var.auth.locales
   login_theme          = var.auth.login_theme
+  ssl_required         = startswith(var.keycloak_url, "https://") ? "external" : "none"
 
   smtp = var.smtp == null ? null : {
     host              = var.smtp.host

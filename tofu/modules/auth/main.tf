@@ -10,7 +10,7 @@ resource "keycloak_realm" "this" {
   duplicate_emails_allowed = false
   remember_me              = true
 
-  ssl_required    = "external"
+  ssl_required    = var.ssl_required
   password_policy = "length(12)"
 
   internationalization {

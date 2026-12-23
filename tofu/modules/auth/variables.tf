@@ -64,3 +64,8 @@ variable "login_theme" {
   description = "Login theme name. null = Keycloak default"
   type        = string
 }
+
+variable "ssl_required" {
+  description = "When Keycloak requires HTTPS: none, external (all but private addresses) or all"
+  type        = string
+}
