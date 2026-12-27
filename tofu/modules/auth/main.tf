@@ -44,7 +44,7 @@ resource "keycloak_realm" "this" {
 
 resource "keycloak_default_roles" "this" {
   realm_id      = keycloak_realm.this.id
-  default_roles = ["offline_access", "uma_authorization"]
+  default_roles = ["offline_access", "uma_authorization", "account/view-profile", "account/manage-account"]
 }
 
 resource "keycloak_openid_client" "web" {
